@@ -91,11 +91,12 @@ void removeFrmRoom(vector<int> *room, int pos) {
   room->erase(room->begin() + pos);
 }
 
-void addToDungeon(vector<int> *dungeon, vector<int> room) {
-  if (room.size() == 0) {
+void addToDungeon(vector<int> *dungeon, vector<int> *room) {
+  if (room->size() == 0) {
     cout << "Room is empty";
   }
-  move(room.begin(), room.begin() + room.size(), back_inserter(*dungeon));
+  move(room->begin(), room->begin() + room->size(), back_inserter(*dungeon));
+  room->erase(room->begin(), room->begin() + room->size());
 }
 
 void AddToPlayersHealth(int *health, int value) {
@@ -137,28 +138,53 @@ void changePlayerState(int *health, int *weapon, int *highestMonster,
 
 int main(int argc, char *argv[]) {
   vector<int> dungeon = CreateShuffledDungeon();
+  vector<int> room;
   int health = 10;
   int weapon = 0;
   int highestMonster = 14;
+  bool canRun = true;
 
   while (!dungeon.empty() && health > 0) {
-    vector<int> room;
+
+    if (room.size() <= 1) {
+      removeFrmDungeon(&dungeon, &room, MAX_ROOM_SIZE - room.size());
+    }
+
     for (int i = 0; i < room.size(); i++) {
       DrawCard(Card::fromInt(room[i]));
     }
     int i = 0;
+
+    // Display Information
     cout << "Weapon: " << weapon << '\n';
     if (weapon > 0) {
       cout << "Highest Monster You Can Slay: " << highestMonster << '\n';
     }
     cout << "Health: " << health << "/20" << '\n';
+    if (canRun) {
+      cout << "If you want to run, press " << room.size() + 1 << '\n';
+    }
     cout << "Choose a card ";
     for (int i = 0; i < room.size(); i++) {
       cout << (i + 1) << " ";
     }
     cout << '\n';
     cin >> i;
-    Card cardChoosen = Card::fromInt(room[i]);
+
+    if (i == room.size() + 1) {
+      if (canRun) {
+        canRun = false;
+        addToDungeon(&dungeon, &room);
+        removeFrmDungeon(&dungeon, &room, 4);
+      }else{
+        cout << "You can't run\n";
+      }
+      continue;
+    } else {
+      canRun = true;
+    }
+
+    Card cardChoosen = Card::fromInt(room[i - 1]);
     changePlayerState(&health, &weapon, &highestMonster, cardChoosen);
   }
 }
