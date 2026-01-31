@@ -139,12 +139,12 @@ void changePlayerState(int *health, int *weapon, int *highestMonster,
 int main(int argc, char *argv[]) {
   vector<int> dungeon = CreateShuffledDungeon();
   vector<int> room;
-  int health = 10;
+  int health = 20;
   int weapon = 0;
   int highestMonster = 14;
   bool canRun = true;
 
-  while (!dungeon.empty() && health > 0) {
+  while (health > 0) {
 
     if (room.size() <= 1) {
       removeFrmDungeon(&dungeon, &room, MAX_ROOM_SIZE - room.size());
@@ -156,6 +156,7 @@ int main(int argc, char *argv[]) {
     int i = 0;
 
     // Display Information
+    cout << "Cards: " << dungeon.size() << "/" << MAX_ENTITIES << '\n';
     cout << "Weapon: " << weapon << '\n';
     if (weapon > 0) {
       cout << "Highest Monster You Can Slay: " << highestMonster << '\n';
@@ -176,7 +177,7 @@ int main(int argc, char *argv[]) {
         canRun = false;
         addToDungeon(&dungeon, &room);
         removeFrmDungeon(&dungeon, &room, 4);
-      }else{
+      } else {
         cout << "You can't run\n";
       }
       continue;
@@ -185,6 +186,7 @@ int main(int argc, char *argv[]) {
     }
 
     Card cardChoosen = Card::fromInt(room[i - 1]);
+    removeFrmRoom(&room, i - 1);
     changePlayerState(&health, &weapon, &highestMonster, cardChoosen);
   }
 }
